@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CodeBlocks Studio - Kids Coding Playground</title>
+  <title>Portal Coding - Kids Coding Playground</title>
   <style>
     :root {
       --bg: #f0f4f8;
@@ -34,7 +34,6 @@
       overflow: hidden;
     }
 
-    /* Header */
     header {
       background: #4c97ff;
       color: white;
@@ -43,6 +42,8 @@
       justify-content: space-between;
       align-items: center;
       box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
     header h1 {
@@ -55,39 +56,27 @@
 
     .controls {
       display: flex;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     button {
       border: none;
-      padding: 8px 16px;
+      padding: 8px 14px;
       border-radius: 20px;
       font-weight: bold;
       cursor: pointer;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       transition: transform 0.1s, filter 0.1s;
     }
 
-    button:active {
-      transform: scale(0.95);
-    }
+    button:active { transform: scale(0.95); }
+    .btn-run { background: var(--green); color: white; }
+    .btn-stop { background: var(--red); color: white; }
+    .btn-clear { background: #ffffff; color: var(--text); }
+    .btn-gallery { background: #ffab19; color: white; }
+    .btn-share { background: #9966ff; color: white; }
 
-    .btn-run {
-      background: var(--green);
-      color: white;
-    }
-
-    .btn-stop {
-      background: var(--red);
-      color: white;
-    }
-
-    .btn-clear {
-      background: #ffffff;
-      color: var(--text);
-    }
-
-    /* Main Workspace Layout */
     main {
       display: grid;
       grid-template-columns: 260px 1fr 380px;
@@ -115,9 +104,11 @@
       text-transform: uppercase;
       letter-spacing: 0.5px;
       color: #486581;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    /* Block Palette */
     .palette {
       padding: 12px;
       overflow-y: auto;
@@ -144,11 +135,6 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      transition: transform 0.1s;
-    }
-
-    .block:hover {
-      filter: brightness(1.05);
     }
 
     .block input {
@@ -167,7 +153,6 @@
     .sound { background: var(--sound); }
     .control { background: var(--control); }
 
-    /* Script Workspace */
     .workspace {
       padding: 16px;
       overflow-y: auto;
@@ -209,15 +194,7 @@
       margin-left: 8px;
     }
 
-    .remove-btn:hover {
-      background: rgba(0,0,0,0.4);
-    }
-
-    /* Stage Area */
-    .stage-container {
-      display: flex;
-      flex-direction: column;
-    }
+    .stage-container { display: flex; flex-direction: column; }
 
     .stage {
       flex: 1;
@@ -232,7 +209,7 @@
     #sprite {
       position: absolute;
       font-size: 64px;
-      transition: transform 0.25s ease, left 0.25s ease, top 0.25s ease;
+      transition: transform 0.25s ease;
       transform-origin: center;
       z-index: 2;
     }
@@ -278,9 +255,7 @@
       border-radius: 8px;
     }
 
-    .sprite-options button.selected {
-      background: #4c97ff;
-    }
+    .sprite-options button.selected { background: #4c97ff; }
 
     .coords {
       display: flex;
@@ -292,16 +267,89 @@
       border-radius: 6px;
     }
 
+    /* Modals for Community Gallery & Sharing */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 42, 67, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      background: #4c97ff;
+      color: white;
+      font-weight: bold;
+      font-size: 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      user-select: text;
+    }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .project-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      text-align: center;
+    }
+
+    .project-card .emoji { font-size: 2.5rem; }
+    .project-card h3 { margin: 0; font-size: 1rem; }
+    .project-card p { margin: 0; font-size: 0.8rem; color: #627d98; }
+
+    textarea, .form-input {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      user-select: text;
+    }
+
     @keyframes popIn {
       from { transform: scale(0.9); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
     }
 
     @media (max-width: 900px) {
-      main {
-        grid-template-columns: 1fr;
-        overflow-y: auto;
-      }
+      main { grid-template-columns: 1fr; overflow-y: auto; }
       body { height: auto; overflow: auto; }
       .stage { min-height: 280px; }
     }
@@ -310,18 +358,20 @@
 <body>
 
   <header>
-    <h1>🧩 CodeBlocks Studio</h1>
+    <h1>🧩 Portal Coding</h1>
     <div class="controls">
-      <button class="btn-run" onclick="runProgram()">▶ Run Code</button>
-      <button class="btn-stop" onclick="stopProgram()">⏹ Stop & Reset</button>
-      <button class="btn-clear" onclick="clearWorkspace()">🗑 Clear Blocks</button>
+      <button class="btn-run" onclick="runProgram()">▶ Run</button>
+      <button class="btn-stop" onclick="stopProgram()">⏹ Reset</button>
+      <button class="btn-clear" onclick="clearWorkspace()">🗑 Clear</button>
+      <button class="btn-gallery" onclick="openGallery()">🌐 Community Games</button>
+      <button class="btn-share" onclick="openShareModal()">📤 Post / Share Game</button>
     </div>
   </header>
 
   <main>
     <!-- Block Palette -->
     <section class="panel">
-      <div class="panel-header">1. Click or Drag Blocks</div>
+      <div class="panel-header">1. Blocks</div>
       <div class="palette" id="palette">
         <div class="category-label">MOTION</div>
         <div class="block motion" draggable="true" data-type="move" data-val="40">
@@ -345,6 +395,7 @@
           <span>Grow bigger</span>
         </div>
         <div class="block looks" draggable="true" data-type="shrink" data-val="1">
+        <div class="block looks" draggable="true" data-type="shrink" data-val="1">
           <span>Normal size</span>
         </div>
 
@@ -365,10 +416,13 @@
 
     <!-- Coding Workspace -->
     <section class="panel">
-      <div class="panel-header">2. Your Code Script</div>
+      <div class="panel-header">
+        <span>2. Script</span>
+        <span id="project-banner" style="color: #4c97ff; font-size: 0.8rem;"></span>
+      </div>
       <div class="workspace" id="workspace" ondragover="event.preventDefault()" ondrop="handleDrop(event)">
         <div class="workspace-hint" id="hint">
-          👈 Click or drag blocks here to build your program!
+          👈 Click or drag blocks here, or open <b>Community Games</b> to play projects!
         </div>
       </div>
     </section>
@@ -387,7 +441,7 @@
           <span>Character:</span>
           <div class="sprite-options">
             <button class="selected" onclick="setSprite('🤖', this)">🤖</button>
-                        <button onclick="setSprite('🐱', this)">🐱</button>
+            <button onclick="setSprite('🐱', this)">🐱</button>
             <button onclick="setSprite('🚀', this)">🚀</button>
             <button onclick="setSprite('🦄', this)">🦄</button>
           </div>
@@ -401,6 +455,50 @@
     </section>
   </main>
 
+  <!-- Community Gallery Modal -->
+  <div class="modal-overlay" id="gallery-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>🌐 Community Games (from projects.json)</span>
+        <button style="background: rgba(0,0,0,0.2); color: white;" onclick="closeModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin: 0; font-size: 0.9rem; color: #486581;">
+          Pick a game created by the community to load its blocks and play it!
+        </p>
+        <div class="project-grid" id="project-grid">Loading projects...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share / Post Modal -->
+  <div class="modal-overlay" id="share-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>📤 Post or Share Your Game</span>
+        <button style="background: rgba(0,0,0,0.2); color: white;" onclick="closeModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label style="font-weight: bold; font-size: 0.85rem;">Game Title:</label>
+          <input type="text" id="share-title" class="form-input" value="My Awesome Game" oninput="updateShareOutputs()">
+        </div>
+        <div>
+          <label style="font-weight: bold; font-size: 0.85rem;">Your Creator Name:</label>
+          <input type="text" id="share-author" class="form-input" value="YoungCoder" oninput="updateShareOutputs()">
+        </div>
+        <div>
+          <label style="font-weight: bold; font-size: 0.85rem;">1. Instant Share Link (Send to friends!):</label>
+          <input type="text" id="share-link" class="form-input" readonly onclick="this.select()">
+        </div>
+        <div>
+          <label style="font-weight: bold; font-size: 0.85rem;">2. Post to Community Gallery (Paste into <code>projects.json</code> on GitHub):</label>
+          <textarea id="share-json" rows="7" readonly onclick="this.select()"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const workspace = document.getElementById('workspace');
     const hint = document.getElementById('hint');
@@ -408,7 +506,21 @@
     const speechBubble = document.getElementById('speech-bubble');
 
     let state = { x: 0, y: 0, angle: 0, scale: 1 };
+    let currentSprite = '🤖';
     let isRunning = false;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const sharedData = params.get('game');
+      if (sharedData) {
+        try {
+          const project = JSON.parse(decodeURIComponent(escape(atob(sharedData))));
+          loadProject(project);
+        } catch (e) {
+          console.error('Invalid game link');
+        }
+      }
+    });
 
     document.querySelectorAll('#palette .block').forEach(block => {
       block.addEventListener('dragstart', e => {
@@ -485,13 +597,16 @@
     function clearWorkspace() {
       stopProgram();
       workspace.querySelectorAll('.script-block').forEach(b => b.remove());
+      document.getElementById('project-banner').textContent = '';
       hint.style.display = 'block';
     }
 
     function setSprite(emoji, btn) {
+      currentSprite = emoji;
       document.getElementById('sprite-emoji').textContent = emoji;
-      document.querySelectorAll('.sprite-options button').forEach(b => b.classList.remove('selected'));
-      btn.classList.add('selected');
+      document.querySelectorAll('.sprite-options button').forEach(b => {
+        b.classList.toggle('selected', b.textContent === emoji);
+      });
     }
 
     function updateSpriteUI() {
@@ -590,8 +705,84 @@
       document.querySelectorAll('.script-block').forEach(b => b.classList.remove('active-exec'));
       updateSpriteUI();
     }
+
+    function serializeCurrentGame() {
+      const blocks = Array.from(workspace.querySelectorAll('.script-block')).map(b => {
+        const input = b.querySelector('input');
+        return {
+          type: b.dataset.type,
+          val: input ? input.value : ''
+        };
+      });
+
+      return {
+        title: document.getElementById('share-title').value || 'Untitled Game',
+        author: document.getElementById('share-author').value || 'Anonymous',
+        sprite: currentSprite,
+        blocks: blocks
+      };
+    }
+
+    function openShareModal() {
+      updateShareOutputs();
+      document.getElementById('share-modal').style.display = 'flex';
+    }
+
+    function updateShareOutputs() {
+      const project = serializeCurrentGame();
+      document.getElementById('share-json').value = JSON.stringify(project, null, 2);
+
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(project))));
+      const baseUrl = window.location.origin + window.location.pathname;
+      document.getElementById('share-link').value = `${baseUrl}?game=${encoded}`;
+    }
+
+    async function openGallery() {
+      document.getElementById('gallery-modal').style.display = 'flex';
+      const grid = document.getElementById('project-grid');
+      grid.innerHTML = 'Loading games from projects.json...';
+
+      try {
+        const response = await fetch('projects.json?t=' + Date.now());
+        if (!response.ok) throw new Error('projects.json not found');
+        const projects = await response.json();
+
+        grid.innerHTML = '';
+        projects.forEach(proj => {
+          const card = document.createElement('div');
+          card.className = 'project-card';
+          card.innerHTML = `
+            <div class="emoji">${proj.sprite || '🤖'}</div>
+            <h3>${proj.title}</h3>
+            <p>by ${proj.author}</p>
+            <button class="btn-run">▶ Play Game</button>
+          `;
+          card.querySelector('button').onclick = () => {
+            loadProject(proj);
+            closeModals();
+            runProgram();
+          };
+          grid.appendChild(card);
+        });
+      } catch (err) {
+        grid.innerHTML = 'Could not load projects.json. Make sure you created projects.json in the same folder as index.html!';
+      }
+    }
+
+    function loadProject(proj) {
+      clearWorkspace();
+      if (proj.sprite) setSprite(proj.sprite);
+      if (proj.title) {
+        document.getElementById('project-banner').textContent = `Playing: ${proj.title} (by ${proj.author || 'Creator'})`;
+      }
+      if (Array.isArray(proj.blocks)) {
+        proj.blocks.forEach(b => addBlockToWorkspace(b.type, b.val));
+      }
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
+    }
   </script>
 </body>
 </html>
-
-
