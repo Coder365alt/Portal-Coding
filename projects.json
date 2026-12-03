@@ -1,0 +1,25 @@
+[
+  {
+    "title": "Space Rocket Dance",
+    "author": "coder365alt",
+    "sprite": "🚀",
+    "blocks": [
+      { "type": "say", "val": "Blast off!" },
+      { "type": "jump", "val": "60" },
+      { "type": "turnRight", "val": "90" },
+      { "type": "beep", "val": "523" },
+      { "type": "repeat", "val": "4" }
+    ]
+  },
+  {
+    "title": "Unicorn Hop",
+    "author": "PortalCoder",
+    "sprite": "🦄",
+    "blocks": [
+      { "type": "grow", "val": "1.3" },
+      { "type": "say", "val": "Magic!" },
+      { "type": "jump", "val": "50" },
+      { "type": "shrink", "val": "1" }
+    ]
+  }
+]
