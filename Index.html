@@ -1,1 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeBlocks Studio - Kids Coding Playground</title>
+  <style>
+    :root {
+      --bg: #f0f4f8;
+      --panel: #ffffff;
+      --border: #d9e2ec;
+      --text: #102a43;
+      --motion: #4c97ff;
+      --looks: #9966ff;
+      --sound: #cf63cf;
+      --control: #ffab19;
+      --green: #2ecc71;
+      --red: #e74c3c;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      background: #4c97ff;
+      color: white;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: transform 0.1s, filter 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .btn-run {
+      background: var(--green);
+      color: white;
+    }
+
+    .btn-stop {
+      background: var(--red);
+      color: white;
+    }
+
+    .btn-clear {
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    /* Main Workspace Layout */
+    main {
+      display: grid;
+      grid-template-columns: 260px 1fr 380px;
+      gap: 12px;
+      padding: 12px;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .panel {
+      background: var(--panel);
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 10px 14px;
+      font-weight: bold;
+      background: #f8fafc;
+      border-bottom: 2px solid var(--border);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #486581;
+    }
+
+    /* Block Palette */
+    .palette {
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .category-label {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #627d98;
+      margin-top: 6px;
+    }
+
+    .block {
+      padding: 10px 14px;
+      border-radius: 8px;
+      color: white;
+      font-weight: bold;
+      font-size: 0.9rem;
+      cursor: grab;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.1s;
+    }
+
+    .block:hover {
+      filter: brightness(1.05);
+    }
+
+    .block input {
+      width: 48px;
+      border: none;
+      border-radius: 10px;
+      padding: 2px 6px;
+      text-align: center;
+      font-weight: bold;
+      color: #102a43;
+      margin: 0 4px;
+    }
+
+    .motion { background: var(--motion); }
+    .looks { background: var(--looks); }
+    .sound { background: var(--sound); }
+    .control { background: var(--control); }
+
+    /* Script Workspace */
+    .workspace {
+      padding: 16px;
+      overflow-y: auto;
+      background-image: radial-gradient(#cbd5e1 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .workspace-hint {
+      color: #829ab1;
+      text-align: center;
+      margin-top: 40px;
+      font-size: 1rem;
+    }
+
+    .script-block {
+      position: relative;
+      max-width: 320px;
+      animation: popIn 0.15s ease-out;
+    }
+
+    .script-block.active-exec {
+      outline: 4px solid #ffe600;
+      transform: scale(1.03);
+    }
+
+    .remove-btn {
+      background: rgba(0,0,0,0.2);
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    .remove-btn:hover {
+      background: rgba(0,0,0,0.4);
+    }
+
+    /* Stage Area */
+    .stage-container {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage {
+      flex: 1;
+      position: relative;
+      background: linear-gradient(to bottom, #e0f2fe 0%, #bae6fd 75%, #86efac 75%, #4ade80 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #sprite {
+      position: absolute;
+      font-size: 64px;
+      transition: transform 0.25s ease, left 0.25s ease, top 0.25s ease;
+      transform-origin: center;
+      z-index: 2;
+    }
+
+    #speech-bubble {
+      position: absolute;
+      bottom: 75px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      border: 2px solid #334e68;
+      border-radius: 14px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #102a43;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      display: none;
+    }
+
+    .stage-footer {
+      padding: 12px;
+      background: #f8fafc;
+      border-top: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sprite-picker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    .sprite-options button {
+      background: #e2e8f0;
+      padding: 4px 10px;
+      font-size: 1.2rem;
+      border-radius: 8px;
+    }
+
+    .sprite-options button.selected {
+      background: #4c97ff;
+    }
+
+    .coords {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #486581;
+      background: #e2e8f0;
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+      }
+      body { height: auto; overflow: auto; }
+      .stage { min-height: 280px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🧩 CodeBlocks Studio</h1>
+    <div class="controls">
+      <button class="btn-run" onclick="runProgram()">▶ Run Code</button>
+      <button class="btn-stop" onclick="stopProgram()">⏹ Stop & Reset</button>
+      <button class="btn-clear" onclick="clearWorkspace()">🗑 Clear Blocks</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Block Palette -->
+    <section class="panel">
+      <div class="panel-header">1. Click or Drag Blocks</div>
+      <div class="palette" id="palette">
+        <div class="category-label">MOTION</div>
+        <div class="block motion" draggable="true" data-type="move" data-val="40">
+          <span>Move <input type="number" value="40" onclick="event.stopPropagation()"> steps</span>
+        </div>
+        <div class="block motion" draggable="true" data-type="turnRight" data-val="45">
+          <span>Turn ↻ <input type="number" value="45" onclick="event.stopPropagation()"> deg</span>
+        </div>
+        <div class="block motion" draggable="true" data-type="turnLeft" data-val="45">
+          <span>Turn ↺ <input type="number" value="45" onclick="event.stopPropagation()"> deg</span>
+        </div>
+        <div class="block motion" draggable="true" data-type="jump" data-val="50">
+          <span>Jump up <input type="number" value="50" onclick="event.stopPropagation()"></span>
+        </div>
+
+        <div class="category-label">LOOKS</div>
+        <div class="block looks" draggable="true" data-type="say" data-val="Hello!">
+          <span>Say <input type="text" value="Hello!" style="width:70px" onclick="event.stopPropagation()"></span>
+        </div>
+        <div class="block looks" draggable="true" data-type="grow" data-val="1.3">
+          <span>Grow bigger</span>
+        </div>
+        <div class="block looks" draggable="true" data-type="shrink" data-val="1">
+          <span>Normal size</span>
+        </div>
+
+        <div class="category-label">SOUND</div>
+        <div class="block sound" draggable="true" data-type="beep" data-val="523">
+          <span>Play Beep 🎵</span>
+        </div>
+
+        <div class="category-label">CONTROL</div>
+        <div class="block control" draggable="true" data-type="wait" data-val="0.5">
+          <span>Wait <input type="number" value="0.5" step="0.1" onclick="event.stopPropagation()"> sec</span>
+        </div>
+        <div class="block control" draggable="true" data-type="repeat" data-val="3">
+          <span>Repeat all <input type="number" value="3" min="1" max="10" onclick="event.stopPropagation()"> times</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Coding Workspace -->
+    <section class="panel">
+      <div class="panel-header">2. Your Code Script</div>
+      <div class="workspace" id="workspace" ondragover="event.preventDefault()" ondrop="handleDrop(event)">
+        <div class="workspace-hint" id="hint">
+          👈 Click or drag blocks here to build your program!
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage -->
+    <section class="panel stage-container">
+      <div class="panel-header">3. Stage</div>
+      <div class="stage" id="stage">
+        <div id="sprite">
+          <div id="speech-bubble">Hello!</div>
+          <span id="sprite-emoji">🤖</span>
+        </div>
+      </div>
+      <div class="stage-footer">
+        <div class="sprite-picker">
+          <span>Character:</span>
+          <div class="sprite-options">
+            <button class="selected" onclick="setSprite('🤖', this)">🤖</button>
+                        <button onclick="setSprite('🐱', this)">🐱</button>
+            <button onclick="setSprite('🚀', this)">🚀</button>
+            <button onclick="setSprite('🦄', this)">🦄</button>
+          </div>
+        </div>
+        <div class="coords">
+          <span id="coord-x">X: 0</span>
+          <span id="coord-y">Y: 0</span>
+          <span id="coord-dir">Angle: 0°</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const workspace = document.getElementById('workspace');
+    const hint = document.getElementById('hint');
+    const sprite = document.getElementById('sprite');
+    const speechBubble = document.getElementById('speech-bubble');
+
+    let state = { x: 0, y: 0, angle: 0, scale: 1 };
+    let isRunning = false;
+
+    document.querySelectorAll('#palette .block').forEach(block => {
+      block.addEventListener('dragstart', e => {
+        const input = block.querySelector('input');
+        const val = input ? input.value : block.dataset.val;
+        e.dataTransfer.setData('type', block.dataset.type);
+        e.dataTransfer.setData('val', val);
+      });
+
+      block.addEventListener('click', () => {
+        const input = block.querySelector('input');
+        const val = input ? input.value : block.dataset.val;
+        addBlockToWorkspace(block.dataset.type, val);
+      });
+    });
+
+    function handleDrop(e) {
+      e.preventDefault();
+      const type = e.dataTransfer.getData('type');
+      const val = e.dataTransfer.getData('val');
+      if (type) addBlockToWorkspace(type, val);
+    }
+
+    function addBlockToWorkspace(type, val) {
+      hint.style.display = 'none';
+      const el = document.createElement('div');
+      el.classList.add('block', 'script-block');
+      el.dataset.type = type;
+
+      let innerHTML = '';
+      if (type === 'move') {
+        el.classList.add('motion');
+        innerHTML = `<span>Move <input type="number" value="${val}"> steps</span>`;
+      } else if (type === 'turnRight') {
+        el.classList.add('motion');
+        innerHTML = `<span>Turn ↻ <input type="number" value="${val}"> deg</span>`;
+      } else if (type === 'turnLeft') {
+        el.classList.add('motion');
+        innerHTML = `<span>Turn ↺ <input type="number" value="${val}"> deg</span>`;
+      } else if (type === 'jump') {
+        el.classList.add('motion');
+        innerHTML = `<span>Jump up <input type="number" value="${val}"></span>`;
+      } else if (type === 'say') {
+        el.classList.add('looks');
+        innerHTML = `<span>Say <input type="text" value="${val}" style="width:75px"></span>`;
+      } else if (type === 'grow') {
+        el.classList.add('looks');
+        innerHTML = `<span>Grow bigger</span>`;
+      } else if (type === 'shrink') {
+        el.classList.add('looks');
+        innerHTML = `<span>Normal size</span>`;
+      } else if (type === 'beep') {
+        el.classList.add('sound');
+        innerHTML = `<span>Play Beep 🎵</span>`;
+      } else if (type === 'wait') {
+        el.classList.add('control');
+        innerHTML = `<span>Wait <input type="number" value="${val}" step="0.1"> sec</span>`;
+      } else if (type === 'repeat') {
+        el.classList.add('control');
+        innerHTML = `<span>Repeat all <input type="number" value="${val}" min="1" max="10"> times</span>`;
+      }
+
+      el.innerHTML = innerHTML + `<span class="remove-btn" onclick="removeBlock(this)">✕</span>`;
+      workspace.appendChild(el);
+    }
+
+    function removeBlock(btn) {
+      btn.parentElement.remove();
+      if (workspace.querySelectorAll('.script-block').length === 0) {
+        hint.style.display = 'block';
+      }
+    }
+
+    function clearWorkspace() {
+      stopProgram();
+      workspace.querySelectorAll('.script-block').forEach(b => b.remove());
+      hint.style.display = 'block';
+    }
+
+    function setSprite(emoji, btn) {
+      document.getElementById('sprite-emoji').textContent = emoji;
+      document.querySelectorAll('.sprite-options button').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    function updateSpriteUI() {
+      sprite.style.transform = `translate(${state.x}px, ${-state.y}px) rotate(${state.angle}deg) scale(${state.scale})`;
+      document.getElementById('coord-x').textContent = `X: ${Math.round(state.x)}`;
+      document.getElementById('coord-y').textContent = `Y: ${Math.round(state.y)}`;
+      document.getElementById('coord-dir').textContent = `Angle: ${state.angle % 360}°`;
+    }
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    const sleep = ms => new Promise(res => setTimeout(res, ms));
+
+    async function runProgram() {
+      if (isRunning) return;
+      isRunning = true;
+
+      const blocks = Array.from(workspace.querySelectorAll('.script-block'));
+      let loopCount = 1;
+
+      const repeatBlock = blocks.find(b => b.dataset.type === 'repeat');
+      if (repeatBlock) {
+        loopCount = parseInt(repeatBlock.querySelector('input').value) || 1;
+      }
+
+      for (let loop = 0; loop < loopCount; loop++) {
+        for (const block of blocks) {
+          if (!isRunning) return;
+          const type = block.dataset.type;
+          if (type === 'repeat') continue;
+
+          block.classList.add('active-exec');
+          const input = block.querySelector('input');
+          const val = input ? input.value : null;
+
+          if (type === 'move') {
+            const steps = parseFloat(val) || 0;
+            const rad = (state.angle * Math.PI) / 180;
+            state.x += Math.cos(rad) * steps;
+            state.y -= Math.sin(rad) * steps;
+            updateSpriteUI();
+          } else if (type === 'turnRight') {
+            state.angle += parseFloat(val) || 0;
+            updateSpriteUI();
+          } else if (type === 'turnLeft') {
+            state.angle -= parseFloat(val) || 0;
+            updateSpriteUI();
+          } else if (type === 'jump') {
+            const height = parseFloat(val) || 50;
+            state.y += height;
+            updateSpriteUI();
+            await sleep(250);
+            state.y -= height;
+            updateSpriteUI();
+          } else if (type === 'say') {
+            speechBubble.textContent = val || 'Hello!';
+            speechBubble.style.display = 'block';
+          } else if (type === 'grow') {
+            state.scale = 1.4;
+            updateSpriteUI();
+          } else if (type === 'shrink') {
+            state.scale = 1;
+            updateSpriteUI();
+          } else if (type === 'beep') {
+            playBeep();
+          } else if (type === 'wait') {
+            await sleep((parseFloat(val) || 0.5) * 1000);
+          }
+
+          await sleep(350);
+          block.classList.remove('active-exec');
+        }
+      }
+
+      isRunning = false;
+    }
+
+    function stopProgram() {
+      isRunning = false;
+      state = { x: 0, y: 0, angle: 0, scale: 1 };
+      speechBubble.style.display = 'none';
+      document.querySelectorAll('.script-block').forEach(b => b.classList.remove('active-exec'));
+      updateSpriteUI();
+    }
+  </script>
+</body>
+</html>
+
 
