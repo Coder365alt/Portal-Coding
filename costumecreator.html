@@ -36,6 +36,8 @@
       justify-content: space-between;
       align-items: center;
       box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
     header h1 {
@@ -45,7 +47,8 @@
 
     .top-actions {
       display: flex;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     button {
@@ -59,7 +62,8 @@
     }
 
     button:active { transform: scale(0.95); }
-    .btn-save { background: #2ecc71; color: white; }
+    .btn-use { background: #2ecc71; color: white; }
+    .btn-save { background: #4c97ff; color: white; }
     .btn-clear { background: #e74c3c; color: white; }
     .btn-undo { background: #ffffff; color: var(--text); }
 
@@ -142,7 +146,6 @@
       overflow: hidden;
     }
 
-    /* Scratch-style transparent checkerboard background */
     canvas {
       background-color: #ffffff;
       background-image:
@@ -183,14 +186,15 @@
   <header>
     <h1>🎨 Costume Designer</h1>
     <div class="top-actions">
+      <button class="btn-undo" onclick="window.location.href='index.html'">⬅ Back to Code</button>
       <button class="btn-undo" onclick="undo()">↩ Undo</button>
       <button class="btn-clear" onclick="clearCanvas()">🗑 Clear</button>
-      <button class="btn-save" onclick="downloadCostume()">⬇ Download PNG</button>
+      <button class="btn-save" onclick="downloadCostume()">⬇ PNG</button>
+      <button class="btn-use" onclick="useInGame()">✔ Use in Game</button>
     </div>
   </header>
 
   <main>
-    <!-- Tools & Colors -->
     <section class="panel">
       <div class="section-title">1. Tools</div>
       <div class="tool-grid">
@@ -208,12 +212,10 @@
       <input type="color" value="#9966ff" onchange="setColor(this.value)" style="width:100%; height:36px; border:none; cursor:pointer;">
     </section>
 
-    <!-- Drawing Canvas -->
     <div class="canvas-area">
       <canvas id="canvas" width="420" height="420"></canvas>
     </div>
 
-    <!-- Fun Stickers & Stamps -->
     <section class="panel">
       <div class="section-title">4. Fun Face & Props</div>
       <p style="font-size:0.8rem; color:#627d98; margin:0;">Click a sticker, then click anywhere on your costume to stamp it!</p>
@@ -244,6 +246,15 @@
     let startY = 0;
     let snapshot;
     let history = [];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('portal_custom_costume');
+      if (saved) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0);
+        img.src = saved;
+      }
+    });
 
     const presetColors = ['#102a43', '#e74c3c', '#ff9f1c', '#ffe600', '#2ecc71', '#4c97ff', '#9966ff', '#ff66b3'];
     const paletteEl = document.getElementById('color-palette');
@@ -370,6 +381,12 @@
       link.download = 'my-sprite-costume.png';
       link.href = canvas.toDataURL('image/png');
       link.click();
+    }
+
+    function useInGame() {
+      const dataUrl = canvas.toDataURL('image/png');
+      localStorage.setItem('portal_custom_costume', dataUrl);
+      window.location.href = 'index.html?custom=1';
     }
 
     canvas.addEventListener('mousedown', startDraw);
